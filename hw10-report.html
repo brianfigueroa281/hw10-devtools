@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HW10 - Chrome DevTools - Brian Figueroa</title>
+<style>
+  @page { size: letter; margin: 0.7in; }
+  body { font-family: Helvetica, Arial, sans-serif; font-size: 11.5pt; line-height: 1.45; color: #222; max-width: 7.2in; margin: 0 auto; }
+  h1 { font-size: 22pt; margin: 0 0 4px; color: #3b2e20; }
+  h2 { font-size: 15pt; margin: 28px 0 6px; padding-bottom: 4px; border-bottom: 2px solid #5a4632; color: #3b2e20; page-break-after: avoid; }
+  h3 { font-size: 12pt; margin: 18px 0 4px; page-break-after: avoid; }
+  .meta { color: #666; margin-bottom: 18px; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 10pt; background: #f2efe8; padding: 1px 4px; border-radius: 3px; }
+  pre { font-family: Menlo, Consolas, monospace; font-size: 9.5pt; background: #f6f4ef; border: 1px solid #ddd5c6; padding: 8px 10px; border-radius: 4px; white-space: pre-wrap; page-break-inside: avoid; }
+  figure { margin: 8px 0 14px; page-break-inside: avoid; }
+  figure img { max-width: 100%; max-height: 4.6in; border: 1px solid #bbb; display: block; }
+  figcaption { font-size: 10pt; color: #555; margin-top: 4px; font-weight: bold; }
+  .missing { border: 2px dashed #c33; color: #c33; padding: 28px; text-align: center; font-size: 10pt; }
+  .item { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>HW10 &mdash; Chrome DevTools: Console &amp; Debugging</h1>
+<div class="meta">Brian Figueroa &middot; CSUN CIT &middot; Project: Giga Pet (copy in <code>hw10-devtools</code> repo)</div>
+
+<h2>Part 1: Setup &amp; Documentation Review</h2>
+<p>I created a new GitHub repository, <code>hw10-devtools</code>, containing a copy of my Project 2 (Giga Pet) so the intentional errors and debug code never touch the original repo. I worked through the interactive demos in Google's <em>Log messages in the Console</em> and <em>Debug JavaScript</em> guides, then rebuilt each technique inside my own project.</p>
+<p>Changes made to the copy:</p>
+<ul>
+  <li><code>devtools-demo.js</code> &ndash; new file with every console method and the browser-error triggers.</li>
+  <li><code>index.html</code> &ndash; added a &ldquo;DevTools Lab&rdquo; panel with buttons that fire each demo, plus <code>data-bonus="2"</code> on the Treat button.</li>
+  <li><code>script.js</code> &ndash; the Treat button now reads its bonus from that attribute, which is where the debugging bug lives.</li>
+</ul>
+
+<h2>Part 2.1: Console Message Logging</h2>
+<p>All of these run on page load (and again from the <strong>Run console demos</strong> button) in <code>runConsoleDemos()</code>.</p>
+
+<div class="item"><h3>Log Info &mdash; <code>console.log()</code> / <code>console.info()</code></h3>
+<pre>console.log("[GigaPet] log: Groot loaded with", pet_info);
+console.info("[GigaPet] info: Game started at " + new Date().toLocaleTimeString());</pre>
+<p>General messages. Logging the <code>pet_info</code> object lets you expand it in the Console and see its live properties.</p>
+<figure><img src="screenshots/01-log-info.png"><figcaption>Figure 1 &ndash; console.log / console.info output</figcaption></figure></div>
+
+<div class="item"><h3>Log Warning &mdash; <code>console.warn()</code></h3>
+<pre>if (pet_info.water &lt;= 5) {
+  console.warn("[GigaPet] warning: Groot's water is low (" + pet_info.water + "/" + maxWater + ")");
+}</pre>
+<p>Shows in yellow with a warning icon and a collapsible stack trace. Used here for a real game condition (low water).</p>
+<figure><img src="screenshots/02-log-warning.png"><figcaption>Figure 2 &ndash; console.warn output</figcaption></figure></div>
+
+<div class="item"><h3>Log Error &mdash; <code>console.error()</code></h3>
+<pre>console.error("[GigaPet] error: Groot refuses to eat broccoli (demo error)");</pre>
+<p>Shows in red and increments the Console's error counter, but does not stop the script.</p>
+<figure><img src="screenshots/03-log-error.png"><figcaption>Figure 3 &ndash; console.error output</figcaption></figure></div>
+
+<div class="item"><h3>Log Table &mdash; <code>console.table()</code></h3>
+<pre>var actions = [
+  { action: "Treat",    happiness: +2, weight: +1, water:  0 },
+  { action: "Play",     happiness: +3, weight: -1, water: -2 },
+  { action: "Exercise", happiness: -2, weight: -2, water: -3 },
+  { action: "Water",    happiness: +1, weight:  0, water: +4 }
+];
+console.table(actions);
+console.table(pet_info);</pre>
+<p>Renders an array of objects as a sortable table: one row per game action, one column per stat. A plain object (<code>pet_info</code>) shows as key/value rows.</p>
+<figure><img src="screenshots/04-log-table.png"><figcaption>Figure 4 &ndash; console.table of actions and pet_info</figcaption></figure></div>
+
+<div class="item"><h3>Log Group &mdash; <code>console.group()</code> / <code>console.groupEnd()</code></h3>
+<pre>console.group("[GigaPet] Pet stats");
+console.log("Name: " + pet_info.name);
+console.log("Weight: " + pet_info.weight + " lbs");
+console.group("Health");
+console.log("Happiness: " + pet_info.happiness);
+console.log("Water: " + pet_info.water + " / " + maxWater);
+console.groupEnd();
+console.groupEnd();</pre>
+<p>Groups related messages under a collapsible, indented heading. The &ldquo;Health&rdquo; group is nested inside &ldquo;Pet stats&rdquo;.</p>
+<figure><img src="screenshots/05-log-group.png"><figcaption>Figure 5 &ndash; nested console groups</figcaption></figure></div>
+
+<div class="item"><h3>Log Custom &mdash; CSS styling with <code>%c</code></h3>
+<pre>console.log(
+  "%c I AM GROOT %c custom styled console message ",
+  "background:#5a4632; color:#fff; font-size:18px; font-weight:bold; ...",
+  "background:#6b7d3a; color:#fff; font-size:18px; ..."
+);</pre>
+<p>Each <code>%c</code> applies the next CSS string to the text after it, producing a two-color badge in the game's brown/green palette.</p>
+<figure><img src="screenshots/06-log-custom.png"><figcaption>Figure 6 &ndash; custom %c styled message</figcaption></figure></div>
+
+<h2>Part 2.2: Browser-Logged Messages</h2>
+<p>These are written by Chrome itself, not by <code>console.*</code> calls.</p>
+
+<div class="item"><h3>404 Network Error</h3>
+<pre>var img = new Image();
+img.src = "images/baby-groot-missing.png";   // file does not exist
+fetch("api/pet-stats.json");                 // endpoint does not exist</pre>
+<p>Chrome logs <code>GET ... 404 (Not Found)</code> for each missing resource. Runs on load and from the <strong>Trigger 404</strong> button.</p>
+<figure><img src="screenshots/07-404-error.png"><figcaption>Figure 7 &ndash; 404 errors for the missing image and API file</figcaption></figure></div>
+
+<div class="item"><h3>TypeError</h3>
+<pre>function triggerTypeError() {
+  var snack = pet_info.favorites.snack;   // pet_info.favorites is undefined
+}</pre>
+<p><code>pet_info</code> has no <code>favorites</code> property, so reading <code>.snack</code> from <code>undefined</code> throws <code>Uncaught TypeError: Cannot read properties of undefined (reading 'snack')</code>. The message links straight to the failing line.</p>
+<figure><img src="screenshots/08-typeerror.png"><figcaption>Figure 8 &ndash; Uncaught TypeError from the Trigger TypeError button</figcaption></figure></div>
+
+<div class="item"><h3>Violation</h3>
+<pre>function triggerViolation() {
+  var start = Date.now();
+  while (Date.now() - start &lt; 600) { }   // block the main thread ~600ms
+}</pre>
+<p>A click handler that runs too long makes Chrome log <code>[Violation] 'click' handler took 6xxms</code>. Violations are Verbose-level, so <strong>Verbose</strong> must be checked in the log-level dropdown to see them.</p>
+<figure><img src="screenshots/09-violation.png"><figcaption>Figure 9 &ndash; [Violation] long click handler (Verbose enabled)</figcaption></figure></div>
+
+<h2>Part 2.3: Filtering Console Messages</h2>
+
+<div class="item"><h3>Filter by log level</h3>
+<p>The <strong>Default levels</strong> dropdown toggles Verbose, Info, Warnings and Errors. With only <em>Errors</em> checked, just the red messages (console.error, 404s, TypeError) remain.</p>
+<figure><img src="screenshots/10-filter-level.png"><figcaption>Figure 10 &ndash; Log levels set to Errors only</figcaption></figure></div>
+
+<div class="item"><h3>Filter by text</h3>
+<p>Typing <code>Groot</code> in the Filter box hides every message that doesn't contain that text.</p>
+<figure><img src="screenshots/11-filter-text.png"><figcaption>Figure 11 &ndash; Text filter "Groot"</figcaption></figure></div>
+
+<div class="item"><h3>Filter by regular expression</h3>
+<p>Wrapping the filter in slashes makes it a regex. <code>/^\[GigaPet\] (warning|error)/</code> shows only my own warning and error messages.</p>
+<figure><img src="screenshots/12-filter-regex.png"><figcaption>Figure 12 &ndash; Regex filter</figcaption></figure></div>
+
+<div class="item"><h3>Filter by message source</h3>
+<p>In the Console sidebar, expanding <em>messages</em> groups them by the file that logged them. Clicking <code>devtools-demo.js</code> shows only that script's output. The text filter <code>url:devtools-demo.js</code> does the same thing.</p>
+<figure><img src="screenshots/13-filter-source.png"><figcaption>Figure 13 &ndash; Messages filtered to source devtools-demo.js</figcaption></figure></div>
+
+<div class="item"><h3>Filter by user messages</h3>
+<p>The sidebar's <strong>user messages</strong> entry shows only messages my JavaScript logged with <code>console.*</code>, and hides browser-generated ones like the 404s and the Violation.</p>
+<figure><img src="screenshots/14-filter-user.png"><figcaption>Figure 14 &ndash; User messages only</figcaption></figure></div>
+
+<h2>Part 2.4: JavaScript Debugging Workflow</h2>
+<p><strong>The bug:</strong> the Treat button's bonus is stored as <code>data-bonus="2"</code> and read with <code>$('.treat-button').attr('data-bonus')</code>. <code>.attr()</code> always returns a <em>string</em>, so <code>10 + "2"</code> is string concatenation: happiness goes 10 &rarr; 102 &rarr; 1022 instead of 10 &rarr; 12 &rarr; 14. (Open <code>index.html?bug</code> to replay the original buggy code.)</p>
+
+<div class="item"><h3>1. Reproduce the bug</h3>
+<p>Clicking Treat twice shows happiness at <strong>1022 leaf wiggles</strong>.</p>
+<figure><img src="screenshots/15-bug-reproduced.png"><figcaption>Figure 15 &ndash; Happiness shows 1022 after two treats</figcaption></figure></div>
+
+<div class="item"><h3>2. Sources UI &amp; line-of-code breakpoint</h3>
+<p>Sources panel &rarr; Page tab &rarr; <code>script.js</code>. I clicked the line number of <code>pet_info.happiness = pet_info.happiness + bonus;</code> inside <code>clickedTreatButton()</code> to set a breakpoint (blue marker).</p>
+<figure><img src="screenshots/16-sources-breakpoint.png"><figcaption>Figure 16 &ndash; Breakpoint set in script.js</figcaption></figure></div>
+
+<div class="item"><h3>3a. Pause &amp; inspect &mdash; Scope pane</h3>
+<p>Clicking Treat pauses execution on the breakpoint. Under Scope &rarr; Local, <code>bonus</code> is <code>"2"</code> &ndash; in quotes, so it's a string, not a number.</p>
+<figure><img src="screenshots/17-scope-pane.png"><figcaption>Figure 17 &ndash; Scope pane shows bonus: "2"</figcaption></figure></div>
+
+<div class="item"><h3>3b. Watch expressions</h3>
+<p>I added the watch expressions <code>typeof bonus</code> &rarr; <code>"string"</code> and <code>pet_info.happiness + bonus</code> &rarr; <code>"102"</code>, which confirms the concatenation.</p>
+<figure><img src="screenshots/18-watch-expressions.png"><figcaption>Figure 18 &ndash; Watch: typeof bonus = "string"</figcaption></figure></div>
+
+<div class="item"><h3>3c. Console drawer while paused</h3>
+<p>Pressing <kbd>Esc</kbd> opens the Console drawer, which evaluates in the paused scope. <code>pet_info.happiness + Number(bonus)</code> returns <code>12</code>, which tests the fix before I change any code.</p>
+<figure><img src="screenshots/19-console-paused.png"><figcaption>Figure 19 &ndash; Testing the fix in the Console drawer</figcaption></figure></div>
+
+<div class="item"><h3>4. Apply a fix</h3>
+<pre>function getTreatBonus() {
+  var bonus = $('.treat-button').attr('data-bonus'); // "2" (a string!)
+  return Number(bonus);    // FIXED: 10 + 2 = 12
+}</pre>
+<p>I converted the attribute to a number with <code>Number()</code>, removed the breakpoint, and reloaded the page. Two treats now take happiness from 10 &rarr; 12 &rarr; 14 as expected.</p>
+<figure><img src="screenshots/20-fix-verified.png"><figcaption>Figure 20 &ndash; Fixed: happiness = 14 after two treats</figcaption></figure></div>
+
+<script>
+  // show a red placeholder for any screenshot not added yet
+  document.querySelectorAll('figure img').forEach(function (img) {
+    img.onerror = function () {
+      var d = document.createElement('div');
+      d.className = 'missing';
+      d.textContent = 'Missing screenshot: assets/' + img.getAttribute('src');
+      img.replaceWith(d);
+    };
+    if (img.complete && img.naturalWidth === 0) img.onerror();
+  });
+</script>
+</body>
+</html>
